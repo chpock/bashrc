@@ -519,7 +519,7 @@ EOF
 
 # avoid issue with some overflow when the file is more than 65536 bytes
 cat <<'EOF' > "$IAM_HOME/bashrc.$$"
-LOCAL_TOOLS_FILE_HASH=2C115554
+LOCAL_TOOLS_FILE_HASH=537D837A
 BASHRC_FILE_HASH=1B49068F
 declare -A -r __CPRINTF_COLORS=(
 [fw]=$'\e[37m' [fW]=$'\e[97m'

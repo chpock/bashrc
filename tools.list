@@ -57,7 +57,12 @@ tool: opencode functions
 https://raw.githubusercontent.com/chpock/bashrc/master/functions/opencode.sh
 $IAM_HOME/functions/opencode.sh
 has: opencode
-20094
+20204
+tool: pi functions
+https://raw.githubusercontent.com/chpock/bashrc/master/functions/pi.sh
+$IAM_HOME/functions/pi.sh
+has: pi
+11604
 tool: edit bashrc
 https://raw.githubusercontent.com/chpock/bashrc/master/functions/bashrc.rc.sh
 $IAM_HOME/functions/bashrc.rc.sh

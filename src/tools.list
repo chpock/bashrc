@@ -75,6 +75,12 @@ $IAM_HOME/functions/opencode.sh
 has: opencode
 @getSize REPO_ROOT/functions/opencode.sh
 
+tool: pi functions
+https://raw.githubusercontent.com/chpock/bashrc/master/functions/pi.sh
+$IAM_HOME/functions/pi.sh
+has: pi
+@getSize REPO_ROOT/functions/pi.sh
+
 tool: edit bashrc
 https://raw.githubusercontent.com/chpock/bashrc/master/functions/bashrc.rc.sh
 $IAM_HOME/functions/bashrc.rc.sh

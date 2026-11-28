@@ -308,6 +308,10 @@ __opencode_is_account_exist() {
 }
 
 __opencode_get_providers() {
+    if [ ! -e "$__OPENCODE_ACCOUNTS_FILE" ]; then
+        __opencode_ensure_accounts_file || return 1
+    fi
+
     jq -r 'keys | join(" ")' "$__OPENCODE_ACCOUNTS_FILE"
 }
 
