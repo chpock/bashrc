@@ -20,7 +20,7 @@ $IAM_HOME/functions/awscli.sh
 tool: kubetcl function
 https://raw.githubusercontent.com/chpock/bashrc/master/functions/kubectl.sh
 $IAM_HOME/functions/kubectl.sh
-7281
+7289
 tool: rancher function
 https://raw.githubusercontent.com/chpock/bashrc/master/functions/rancher.sh
 $IAM_HOME/functions/rancher.sh

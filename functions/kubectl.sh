@@ -46,10 +46,10 @@ k() {
 
     case "$1" in
         on)
-            touch "$IAM_HOME/state/on_kube"
+            _env_set _K8S_PS1_STATUS_ENABLED="1"
         ;;
         off)
-            rm -f "$IAM_HOME/state/on_kube"
+            _env_unset _K8S_PS1_STATUS_ENABLED
         ;;
         set-default-config)
             if [ -z "$KUBECONFIG" ]; then

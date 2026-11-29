@@ -862,7 +862,8 @@ fi
         "$IAM_HOME/kitty_sessions" \
         "$IAM_HOME/shell_sessions" \
         "$IAM_HOME/tmux_sessions" \
-        "$IAM_HOME/shell.rc"
+        "$IAM_HOME/shell.rc" \
+        "$IAM_HOME/state/on_kube"
     # Remove outdated bash completions if they exist
     rm -f \
         "$IAM_HOME/tools/bash_completion"/ecconfigure.completion.bash \
@@ -2785,7 +2786,7 @@ _homify() {
 
 __kubectl_status() {
 
-    if ! _has kubectl || [ ! -e "$IAM_HOME/state/on_kube" ]; then
+    if ! _has kubectl || [ "$_K8S_PS1_STATUS_ENABLED" != 1 ]; then
         return 0
     fi
 

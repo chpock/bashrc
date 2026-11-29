@@ -519,8 +519,8 @@ EOF
 
 # avoid issue with some overflow when the file is more than 65536 bytes
 cat <<'EOF' > "$IAM_HOME/bashrc.$$"
-LOCAL_TOOLS_FILE_HASH=537D837A
-BASHRC_FILE_HASH=1B49068F
+LOCAL_TOOLS_FILE_HASH=0F948382
+BASHRC_FILE_HASH=C8480F4E
 declare -A -r __CPRINTF_COLORS=(
 [fw]=$'\e[37m' [fW]=$'\e[97m'
 [fk]=$'\e[30m' [fK]=$'\e[90m'
@@ -1148,7 +1148,8 @@ rm -rf \
 "$IAM_HOME/kitty_sessions" \
 "$IAM_HOME/shell_sessions" \
 "$IAM_HOME/tmux_sessions" \
-"$IAM_HOME/shell.rc"
+"$IAM_HOME/shell.rc" \
+"$IAM_HOME/state/on_kube"
 rm -f \
 "$IAM_HOME/tools/bash_completion"/ecconfigure.completion.bash \
 "$IAM_HOME/tools/bash_completion"/ectool.completion.bash \
@@ -2531,7 +2532,7 @@ fi
 [ -n "$__HOMIFY_VAR" ] && printf -v "$__HOMIFY_VAR" '%s' "$__HOMIFY_DIR" || echo "$__HOMIFY_DIR"
 }
 __kubectl_status() {
-if ! _has kubectl || [ ! -e "$IAM_HOME/state/on_kube" ]; then
+if ! _has kubectl || [ "$_K8S_PS1_STATUS_ENABLED" != 1 ]; then
 return 0
 fi
 [ "$1" != "-check" ] || return 1
