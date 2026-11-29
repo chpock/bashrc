@@ -267,8 +267,8 @@ aws() {
         (set -x; aws ec2-instance-connect send-ssh-public-key \
             --instance-id "$1" \
             --instance-os-user "$2" \
-            --ssh-public-key "$SSH_PUB_KEY" \
-                --no-cli-pager)
+            --ssh-public-key "$_SSH_PUB_KEY" \
+            --no-cli-pager)
         ;;
     *)
         echo "Unknown command: '$1'"

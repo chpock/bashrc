@@ -16,7 +16,7 @@ has: docker
 tool: AWS CLI functions
 https://raw.githubusercontent.com/chpock/bashrc/master/functions/awscli.sh
 $IAM_HOME/functions/awscli.sh
-17167
+17164
 tool: kubetcl function
 https://raw.githubusercontent.com/chpock/bashrc/master/functions/kubectl.sh
 $IAM_HOME/functions/kubectl.sh
@@ -30,7 +30,7 @@ tool: tmux function
 https://raw.githubusercontent.com/chpock/bashrc/master/functions/tmux.sh
 $IAM_HOME/functions/tmux.sh
 has: tmux
-19904
+19906
 tool: python functions
 https://raw.githubusercontent.com/chpock/bashrc/master/functions/python.sh
 $IAM_HOME/functions/python.sh

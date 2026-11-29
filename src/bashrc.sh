@@ -1238,7 +1238,7 @@ if _has tmux && [ -n "$__TMUX_FUNCTIONS_AVAILABLE" ]; then
             if [ -z "$1" ]; then
                 local _TMUX_SESSION_ID TMUX_SESSION
                 if ! TMUX_SESSION="$(
-                    export SSH_PUB_KEY _GIT_USER_EMAIL _GIT_USER_NAME
+                    export _SSH_PUB_KEY _GIT_USER_EMAIL _GIT_USER_NAME
                     command tmux -f "$TMUX_CONFIG" new-session -d -P -F '#{session_id}'
                 )"
                 then
@@ -1338,7 +1338,7 @@ __magic_ssh() {
             "IAM=\"$IAM\" && export IAM" \
             "[ -n \"\$HOME\" ] || { HOME=\"/tmp\"; export HOME; }" \
             "IAM_HOME=\"\$HOME/.${IAM}_home\" && export IAM_HOME" \
-            "SSH_PUB_KEY=\"$SSH_PUB_KEY\" && export SSH_PUB_KEY" \
+            "_SSH_PUB_KEY=\"$_SSH_PUB_KEY\" && export _SSH_PUB_KEY" \
             "_GIT_USER_NAME=\"$_GIT_USER_NAME\" && export _GIT_USER_NAME" \
             "_GIT_USER_EMAIL=\"$_GIT_USER_EMAIL\" && export _GIT_USER_EMAIL" \
             "[ -d \"\$IAM_HOME/terminfo\" ] || mkdir -p \"\$IAM_HOME/terminfo\"" \
@@ -1419,7 +1419,24 @@ elif [ -n "$_TERM_SESSION_DIR" ]; then
     #_dbg "Assign shell session '%s' to term '%s'" "$_SHELL_SESSION_ID" "$_TERM_SESSION_ID"
 fi
 
+# Preserve these variables and restore them after _env_load
+for i in _SSH_PUB_KEY _GIT_USER_EMAIL _GIT_USER_NAME; do
+    printf -v "__PRESERVE_$i" '%s' "${!i}"
+done
+unset i
+
 _env_load
+
+# Restore the preserved values
+set --
+for i in _SSH_PUB_KEY _GIT_USER_EMAIL _GIT_USER_NAME; do
+    j="__PRESERVE_$i"
+    [ -n "${!j}" ] && [ "${!i}" != "${!j}" ] && set -- "$@" "${i}=${!j}" || :
+    unset "$j"
+done
+[ $# -eq 0 ] || _env_set "$@"
+unset i j
+set --
 
 # Here we create a file where timestamp is the time when this shell instance
 # was last active. It will later be used in PROMPT_COMMAND to detect when
@@ -2155,8 +2172,6 @@ if ! _is in-container && _is aws_metadata_available; then
     AWS_DEFAULT_REGION="$(_aws_metadata placement/region)" && export AWS_DEFAULT_REGION || unset AWS_DEFAULT_REGION
 fi
 
-_unexport SSH_PUB_KEY _GIT_USER_EMAIL _GIT_USER_NAME
-
 # See http://stackoverflow.com/questions/791765/unable-to-forward-search-bash-history-similarly-as-with-ctrl-r to make ctrl-s work forward
 stty -ixon
 
@@ -2606,7 +2621,6 @@ reload() {
     # Reloaded shell should be with the same _SHELL_SESSION_ID.
     # It will be removed from exports by launched shell instance.
     export _SHELL_SESSION_ID _TERM_SESSION_ID _TMUX_SESSION_ID
-    export SSH_PUB_KEY _GIT_USER_EMAIL _GIT_USER_NAME
     exec bash --rcfile "$IAM_HOME/bashrc" -i
 }
 gssh() {
@@ -2642,7 +2656,7 @@ wsl() {
     else
 
         echo "IAM=\"$IAM\" && export IAM && \
-              SSH_PUB_KEY=\"$SSH_PUB_KEY\" && export SSH_PUB_KEY && \
+              _SSH_PUB_KEY=\"$_SSH_PUB_KEY\" && export _SSH_PUB_KEY && \
               IAM_HOME=\"\$HOME/.${IAM}_home\" && export IAM_HOME && \
               _GIT_USER_NAME=\"$_GIT_USER_NAME\" && export _GIT_USER_NAME && \
               _GIT_USER_EMAIL=\"$_GIT_USER_EMAIL\" && export _GIT_USER_EMAIL && \
@@ -2659,7 +2673,7 @@ wsl() {
         | wsl -d Ubuntu
 
         wsl -d Ubuntu /bin/bash -ci "IAM=\"$IAM\" && export IAM && \
-              SSH_PUB_KEY=\"$SSH_PUB_KEY\" && export SSH_PUB_KEY && \
+              _SSH_PUB_KEY=\"$_SSH_PUB_KEY\" && export _SSH_PUB_KEY && \
               IAM_HOME=\"\$HOME/.${IAM}_home\" && export IAM_HOME && \
               _GIT_USER_NAME=\"$_GIT_USER_NAME\" && export _GIT_USER_NAME && \
               _GIT_USER_EMAIL=\"$_GIT_USER_EMAIL\" && export _GIT_USER_EMAIL && \
@@ -3547,7 +3561,7 @@ if _has git && _vercomp 1.7.9 '>' "$__GIT_VERSION"; then
 fi
 
 if ! _is in-container; then
-    SSH_PUB_KEY_ONLY="$(echo "$SSH_PUB_KEY" | awk '{print $2}')"
+    SSH_PUB_KEY_ONLY="$(echo "$_SSH_PUB_KEY" | awk '{print $2}')"
     if [ -z "$SSH_PUB_KEY_ONLY" ]; then
         _warn 'SSH key is not defined\n'
     else
@@ -3556,12 +3570,12 @@ if ! _is in-container; then
             chmod 0700 ~/.ssh
         fi
         if [ ! -f ~/.ssh/authorized_keys ]; then
-            echo "$SSH_PUB_KEY" > ~/.ssh/authorized_keys
+            echo "$_SSH_PUB_KEY" > ~/.ssh/authorized_keys
             chmod 0600 ~/.ssh/authorized_keys
             _info 'SSH key installed\n'
         # 'grep -q' is not supported on some ancient environments (solaris/solaris x86)
         elif ! grep "$SSH_PUB_KEY_ONLY" ~/.ssh/authorized_keys >/dev/null 2>&1; then
-            echo "$SSH_PUB_KEY" >> ~/.ssh/authorized_keys
+            echo "$_SSH_PUB_KEY" >> ~/.ssh/authorized_keys
             _info 'SSH key installed\n'
         fi
     fi

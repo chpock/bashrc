@@ -1,7 +1,7 @@
 IAM="kk" && export IAM
 [ -n "$HOME" ] || { HOME="/tmp"; export HOME; }
 IAM_HOME="$HOME/.${IAM}_home" && export IAM_HOME
-SSH_PUB_KEY="ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAQEApJEHtvysrpZeN7xfBS5GY0JjFD8eL5UCYZFbwcUhKXKNXsjtLl9FtwA9sS0cJhqM8CSSGAcceSirACC5L5PSLckeUh2eofYlqJPBkNzU2Uycwc7CSKJRaVTY+yNAJrdpO+7fJPxzis5H3CEB6roguEr+ZqDF9BSEZ0CO8l4wTGgsmqZ2UJuEKfVpPMg6cqGCUj6NvoADavMyrOPRKVCvKikJaWd3NJK4UXueLW0pc/lNoKvbVYRyXO0VruwsAAeciPtn/M1po/iz3+pQW9fk6uM1YContqmR3Ga7TfF249cSyml2gSO8VeNoPbm3RM/KPMZ8F9eyfwQUf6bic2IRoQ== kkushnir" && export SSH_PUB_KEY
+_SSH_PUB_KEY="ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAQEApJEHtvysrpZeN7xfBS5GY0JjFD8eL5UCYZFbwcUhKXKNXsjtLl9FtwA9sS0cJhqM8CSSGAcceSirACC5L5PSLckeUh2eofYlqJPBkNzU2Uycwc7CSKJRaVTY+yNAJrdpO+7fJPxzis5H3CEB6roguEr+ZqDF9BSEZ0CO8l4wTGgsmqZ2UJuEKfVpPMg6cqGCUj6NvoADavMyrOPRKVCvKikJaWd3NJK4UXueLW0pc/lNoKvbVYRyXO0VruwsAAeciPtn/M1po/iz3+pQW9fk6uM1YContqmR3Ga7TfF249cSyml2gSO8VeNoPbm3RM/KPMZ8F9eyfwQUf6bic2IRoQ== kkushnir" && export _SSH_PUB_KEY
 _GIT_USER_NAME="Kostiantyn Kushnir" && export _GIT_USER_NAME
 _GIT_USER_EMAIL="chpock@gmail.com" && export _GIT_USER_EMAIL
 [ -d "$IAM_HOME/terminfo" ] || mkdir -p "$IAM_HOME/terminfo"
@@ -519,8 +519,8 @@ EOF
 
 # avoid issue with some overflow when the file is more than 65536 bytes
 cat <<'EOF' > "$IAM_HOME/bashrc.$$"
-LOCAL_TOOLS_FILE_HASH=57B08385
-BASHRC_FILE_HASH=215A1F92
+LOCAL_TOOLS_FILE_HASH=3C608384
+BASHRC_FILE_HASH=ED098361
 declare -A -r __CPRINTF_COLORS=(
 [fw]=$'\e[37m' [fW]=$'\e[97m'
 [fk]=$'\e[30m' [fK]=$'\e[90m'
@@ -1454,7 +1454,7 @@ local TMUX_CONFIG="$IAM_HOME/tmux.conf"
 if [ -z "$1" ]; then
 local _TMUX_SESSION_ID TMUX_SESSION
 if ! TMUX_SESSION="$(
-export SSH_PUB_KEY _GIT_USER_EMAIL _GIT_USER_NAME
+export _SSH_PUB_KEY _GIT_USER_EMAIL _GIT_USER_NAME
 command tmux -f "$TMUX_CONFIG" new-session -d -P -F '#{session_id}'
 )"
 then
@@ -1532,7 +1532,7 @@ printf '%s\n' \
 "IAM=\"$IAM\" && export IAM" \
 "[ -n \"\$HOME\" ] || { HOME=\"/tmp\"; export HOME; }" \
 "IAM_HOME=\"\$HOME/.${IAM}_home\" && export IAM_HOME" \
-"SSH_PUB_KEY=\"$SSH_PUB_KEY\" && export SSH_PUB_KEY" \
+"_SSH_PUB_KEY=\"$_SSH_PUB_KEY\" && export _SSH_PUB_KEY" \
 "_GIT_USER_NAME=\"$_GIT_USER_NAME\" && export _GIT_USER_NAME" \
 "_GIT_USER_EMAIL=\"$_GIT_USER_EMAIL\" && export _GIT_USER_EMAIL" \
 "[ -d \"\$IAM_HOME/terminfo\" ] || mkdir -p \"\$IAM_HOME/terminfo\"" \
@@ -1596,7 +1596,20 @@ echo "$_SHELL_SESSION_ID" > "$_TMUX_WINDOW_DIR/shell_session_id"
 elif [ -n "$_TERM_SESSION_DIR" ]; then
 echo "$_SHELL_SESSION_ID" > "$_TERM_SESSION_DIR/shell_session_id"
 fi
+for i in _SSH_PUB_KEY _GIT_USER_EMAIL _GIT_USER_NAME; do
+printf -v "__PRESERVE_$i" '%s' "${!i}"
+done
+unset i
 _env_load
+set --
+for i in _SSH_PUB_KEY _GIT_USER_EMAIL _GIT_USER_NAME; do
+j="__PRESERVE_$i"
+[ -n "${!j}" ] && [ "${!i}" != "${!j}" ] && set -- "$@" "${i}=${!j}" || :
+unset "$j"
+done
+[ $# -eq 0 ] || _env_set "$@"
+unset i j
+set --
 _SHELL_SESSION_STAMP="$_SHELL_SESSION_DIR/stamp"
 echo > "$_SHELL_SESSION_STAMP"
 _isnot "aws" || _aws_metadata() {
@@ -1900,6 +1913,8 @@ sep "Memory"
 fi
 fi
 if ! _is in-container && ! _is sudo; then
+EOF
+cat <<'EOF' >> "$IAM_HOME/bashrc.$$"
 if _is linux; then
 while IFS=$' \t\r\n' read -r a b c d _ f; do
 [ "$f" = "/dev/shm" ] && continue
@@ -1909,8 +1924,6 @@ while IFS=$' \t\r\n' read -r a b c d _ f; do
 [ "${f:0:5}" = "/sys/" ] && continue
 [ "${f:0:5}" = "/run/" ] && continue
 [ "${f:0:6}" = "/boot/" ] && continue
-EOF
-cat <<'EOF' >> "$IAM_HOME/bashrc.$$"
 [ "${f:0:6}" = "/snap/" ] && continue
 [ "$f" = "/usr/lib/modules" ]         && continue
 [ "${f:0:17}" = "/usr/lib/modules/" ] && continue
@@ -2107,7 +2120,6 @@ fi
 if ! _is in-container && _is aws_metadata_available; then
 AWS_DEFAULT_REGION="$(_aws_metadata placement/region)" && export AWS_DEFAULT_REGION || unset AWS_DEFAULT_REGION
 fi
-_unexport SSH_PUB_KEY _GIT_USER_EMAIL _GIT_USER_NAME
 stty -ixon
 set -o notify
 shopt -s cdspell
@@ -2403,7 +2415,6 @@ command tmux send-keys -t "$wid" 'reload current' C-m
 done
 fi
 export _SHELL_SESSION_ID _TERM_SESSION_ID _TMUX_SESSION_ID
-export SSH_PUB_KEY _GIT_USER_EMAIL _GIT_USER_NAME
 exec bash --rcfile "$IAM_HOME/bashrc" -i
 }
 gssh() {
@@ -2429,7 +2440,7 @@ if [ -n "$1" ]; then
 command wsl "$@"
 else
 echo "IAM=\"$IAM\" && export IAM && \
-SSH_PUB_KEY=\"$SSH_PUB_KEY\" && export SSH_PUB_KEY && \
+_SSH_PUB_KEY=\"$_SSH_PUB_KEY\" && export _SSH_PUB_KEY && \
 IAM_HOME=\"\$HOME/.${IAM}_home\" && export IAM_HOME && \
 _GIT_USER_NAME=\"$_GIT_USER_NAME\" && export _GIT_USER_NAME && \
 _GIT_USER_EMAIL=\"$_GIT_USER_EMAIL\" && export _GIT_USER_EMAIL && \
@@ -2445,7 +2456,7 @@ echo \"$(cat "${IAM_HOME}"/bashrc | sed 's/\([$"\`\\]\)/\\\1/g')\">\"\$IAM_HOME/
 mv -f \"\$IAM_HOME/bashrc.\$\$\" \"\$IAM_HOME/bashrc\"" \
 | wsl -d Ubuntu
 wsl -d Ubuntu /bin/bash -ci "IAM=\"$IAM\" && export IAM && \
-SSH_PUB_KEY=\"$SSH_PUB_KEY\" && export SSH_PUB_KEY && \
+_SSH_PUB_KEY=\"$_SSH_PUB_KEY\" && export _SSH_PUB_KEY && \
 IAM_HOME=\"\$HOME/.${IAM}_home\" && export IAM_HOME && \
 _GIT_USER_NAME=\"$_GIT_USER_NAME\" && export _GIT_USER_NAME && \
 _GIT_USER_EMAIL=\"$_GIT_USER_EMAIL\" && export _GIT_USER_EMAIL && \
@@ -3011,7 +3022,7 @@ if _has git && _vercomp 1.7.9 '>' "$__GIT_VERSION"; then
 _warn 'git v%s is too old and does not support signatures, v1.7.9 or higher is required.\n' "$__GIT_VERSION"
 fi
 if ! _is in-container; then
-SSH_PUB_KEY_ONLY="$(echo "$SSH_PUB_KEY" | awk '{print $2}')"
+SSH_PUB_KEY_ONLY="$(echo "$_SSH_PUB_KEY" | awk '{print $2}')"
 if [ -z "$SSH_PUB_KEY_ONLY" ]; then
 _warn 'SSH key is not defined\n'
 else
@@ -3020,11 +3031,11 @@ mkdir ~/.ssh
 chmod 0700 ~/.ssh
 fi
 if [ ! -f ~/.ssh/authorized_keys ]; then
-echo "$SSH_PUB_KEY" > ~/.ssh/authorized_keys
+echo "$_SSH_PUB_KEY" > ~/.ssh/authorized_keys
 chmod 0600 ~/.ssh/authorized_keys
 _info 'SSH key installed\n'
 elif ! grep "$SSH_PUB_KEY_ONLY" ~/.ssh/authorized_keys >/dev/null 2>&1; then
-echo "$SSH_PUB_KEY" >> ~/.ssh/authorized_keys
+echo "$_SSH_PUB_KEY" >> ~/.ssh/authorized_keys
 _info 'SSH key installed\n'
 fi
 fi

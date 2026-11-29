@@ -107,7 +107,7 @@ _has tmux && _isnot herdr || return 0
                 # new-session, but older versions do not. Create a bootstrap
                 # window first, then set the session identity explicitly.
                 session_info="$(
-                    SSH_PUB_KEY="$SSH_PUB_KEY" \
+                    _SSH_PUB_KEY="$_SSH_PUB_KEY" \
                     _GIT_USER_EMAIL="$_GIT_USER_EMAIL" \
                     _GIT_USER_NAME="$_GIT_USER_NAME" \
                     tmux new-session -d -x "$cols" -y "$lines" -s "$session_name" -P -F "#{session_id}${SEP}#{window_id}" -n '__restore-bootstrap__' 'sleep infinity'
