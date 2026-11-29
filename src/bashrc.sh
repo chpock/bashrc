@@ -863,7 +863,9 @@ fi
         "$IAM_HOME/shell_sessions" \
         "$IAM_HOME/tmux_sessions" \
         "$IAM_HOME/shell.rc" \
-        "$IAM_HOME/state/on_kube"
+        "$IAM_HOME/state/on_kube" \
+        "$IAM_HOME/state/on_aws" \
+        "$IAM_HOME/state/on_aws_localstack"
     # Remove outdated bash completions if they exist
     rm -f \
         "$IAM_HOME/tools/bash_completion"/ecconfigure.completion.bash \
@@ -2865,7 +2867,7 @@ __aws_status() {
     # If they doesn't exist, then AWS status is controlled by the flag.
     [ "$__AWS_INSTANCE_HAS_ROLE" -eq 0 ] \
         && [ -z "$AWS_ACCESS_KEY_ID$AWS_SECRET_ACCESS_KEY$AWS_SESSION_TOKEN$AWS_PROFILE" ] \
-        && [ ! -e "$IAM_HOME/state/on_aws" ] \
+        && [ "$_AWS_PS1_STATUS_ENABLED" != 1 ] \
         && return 0 \
         || true
 
@@ -2882,7 +2884,7 @@ __aws_status() {
 
     cprintf -v MSG '~K~[~W~AWS~K~:'
 
-    if [ -e "$IAM_HOME/state/on_aws_localstack" ]; then
+    if [ "$_AWS_ON_LOCALSTACK" = 1 ]; then
 
         cprintf -A MSG 'localstack~K~:'
 

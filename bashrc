@@ -519,8 +519,8 @@ EOF
 
 # avoid issue with some overflow when the file is more than 65536 bytes
 cat <<'EOF' > "$IAM_HOME/bashrc.$$"
-LOCAL_TOOLS_FILE_HASH=0F948382
-BASHRC_FILE_HASH=C8480F4E
+LOCAL_TOOLS_FILE_HASH=57B08385
+BASHRC_FILE_HASH=215A1F92
 declare -A -r __CPRINTF_COLORS=(
 [fw]=$'\e[37m' [fW]=$'\e[97m'
 [fk]=$'\e[30m' [fK]=$'\e[90m'
@@ -1149,7 +1149,9 @@ rm -rf \
 "$IAM_HOME/shell_sessions" \
 "$IAM_HOME/tmux_sessions" \
 "$IAM_HOME/shell.rc" \
-"$IAM_HOME/state/on_kube"
+"$IAM_HOME/state/on_kube" \
+"$IAM_HOME/state/on_aws" \
+"$IAM_HOME/state/on_aws_localstack"
 rm -f \
 "$IAM_HOME/tools/bash_completion"/ecconfigure.completion.bash \
 "$IAM_HOME/tools/bash_completion"/ectool.completion.bash \
@@ -1907,9 +1909,9 @@ while IFS=$' \t\r\n' read -r a b c d _ f; do
 [ "${f:0:5}" = "/sys/" ] && continue
 [ "${f:0:5}" = "/run/" ] && continue
 [ "${f:0:6}" = "/boot/" ] && continue
-[ "${f:0:6}" = "/snap/" ] && continue
 EOF
 cat <<'EOF' >> "$IAM_HOME/bashrc.$$"
+[ "${f:0:6}" = "/snap/" ] && continue
 [ "$f" = "/usr/lib/modules" ]         && continue
 [ "${f:0:17}" = "/usr/lib/modules/" ] && continue
 if _is wsl; then
@@ -2580,7 +2582,7 @@ _is aws \
 fi
 [ "$__AWS_INSTANCE_HAS_ROLE" -eq 0 ] \
 && [ -z "$AWS_ACCESS_KEY_ID$AWS_SECRET_ACCESS_KEY$AWS_SESSION_TOKEN$AWS_PROFILE" ] \
-&& [ ! -e "$IAM_HOME/state/on_aws" ] \
+&& [ "$_AWS_PS1_STATUS_ENABLED" != 1 ] \
 && return 0 \
 || true
 if [ -n "$AWS_ACCESS_KEY_ID$AWS_SECRET_ACCESS_KEY$AWS_SESSION_TOKEN" ] && [ -n "$AWS_PROFILE" ]; then
@@ -2590,7 +2592,7 @@ fi
 [ "$1" != "-check" ] || return 1
 local MSG
 cprintf -v MSG '~K~[~W~AWS~K~:'
-if [ -e "$IAM_HOME/state/on_aws_localstack" ]; then
+if [ "$_AWS_ON_LOCALSTACK" = 1 ]; then
 cprintf -A MSG 'localstack~K~:'
 if ! _has curl; then
 cprintf -A MSG "~y~unknown (curl doesn't exist)"
